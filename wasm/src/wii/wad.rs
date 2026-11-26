@@ -47,8 +47,8 @@ mod tmd {
 
 mod imet {
     pub const CHANNEL_TITLE: usize = 0x9c;
-    pub const CHANNEL_TITLE_LEN: usize = 0x54;
-    pub const CHANNEL_TITLE_COUNT: usize = 10;
+    pub const CHANNEL_NAME_LEN: usize = 0x54;
+    pub const CHANNEL_NAME_COUNT: usize = 10;
     pub const HASH: usize = 0x630;
     pub const HDR_START: usize = 0x40;
 }
@@ -92,10 +92,10 @@ pub enum WadError {
     InvalidGziContentIdx(u8),
     #[error("invalid gzi patch: index `{0}` out of bounds")]
     GziIndexBounds(usize),
-    #[error("title id `{0}` too large")]
+    #[error("title id `{0}` must be exactly 4 characters")]
     InvalidTitleId(String),
-    #[error("channel title `{0}` too large")]
-    InvalidChannelTitle(String),
+    #[error("channel name `{0}` must be at most {1} characters")]
+    InvalidChannelName(String, usize),
     #[error("dol `{0}` has no free text segments")]
     NoTextSegments(usize),
     #[error("invalid int: {0}")]
@@ -349,13 +349,16 @@ impl Wad {
         Ok(())
     }
 
-    pub fn set_channel_title(&mut self, title: &str) -> Result<(), WadError> {
-        let units: Vec<u16> = title.encode_utf16().collect();
-        if units.len() > imet::CHANNEL_TITLE_LEN / 2 {
-            return Err(WadError::InvalidChannelTitle(title.to_string()));
+    pub fn set_channel_name(&mut self, name: &str) -> Result<(), WadError> {
+        let units: Vec<u16> = name.encode_utf16().collect();
+        if units.len() > imet::CHANNEL_NAME_LEN / 2 {
+            return Err(WadError::InvalidChannelName(
+                name.to_string(),
+                imet::CHANNEL_NAME_LEN / 2,
+            ));
         }
 
-        let mut t = vec![0u8; imet::CHANNEL_TITLE_LEN];
+        let mut t = vec![0u8; imet::CHANNEL_NAME_LEN];
         for (j, u) in units.iter().enumerate() {
             t[j * 2..][..2].copy_from_slice(&u.to_be_bytes());
         }
@@ -365,9 +368,8 @@ impl Wad {
             return Err(WadError::MalformedContent(0));
         }
 
-        for i in 0..imet::CHANNEL_TITLE_COUNT {
-            content0[imet::CHANNEL_TITLE + i * imet::CHANNEL_TITLE_LEN..]
-                [..imet::CHANNEL_TITLE_LEN]
+        for i in 0..imet::CHANNEL_NAME_COUNT {
+            content0[imet::CHANNEL_TITLE + i * imet::CHANNEL_NAME_LEN..][..imet::CHANNEL_NAME_LEN]
                 .copy_from_slice(&t);
         }
 

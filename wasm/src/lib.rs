@@ -58,8 +58,8 @@ pub struct WiiPatcherSettings {
     #[serde(with = "serde_bytes")]
     #[tsify(type = "Uint8Array")]
     pub gzi_patch: Vec<u8>,
-    pub channel_id: String,
-    pub title: String,
+    pub title_id: String,
+    pub channel_name: String,
     pub dol_patch: DolPatch,
 }
 
@@ -139,8 +139,13 @@ fn patch_wii(s: &WiiPatcherSettings) -> Result<Vec<u8>, PatchError> {
     let rom = Romc::decode(arc.read(&n)?);
     let patched_rom = n64_decode(&rom, &s.rom_patch)?;
     arc.replace_file(&mut n, &Romc::encode(&patched_rom))?;
-    wad.set_title_id(s.channel_id.as_bytes().try_into()?)?;
-    wad.set_channel_title(&s.title)?;
+    wad.set_title_id(
+        s.title_id
+            .as_bytes()
+            .try_into()
+            .map_err(|_| WadError::InvalidTitleId(s.title_id.clone()))?,
+    )?;
+    wad.set_channel_name(&s.channel_name)?;
     wad.set_region(3);
     wad.apply_gzi(&s.gzi_patch)?;
     wad.apply_dol_patch(&s.dol_patch)?;

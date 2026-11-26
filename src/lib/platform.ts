@@ -16,8 +16,8 @@ export interface WiiOptions {
   platform: "wii";
   region: Region;
   romHashMessage: string;
-  channelId: string;
-  title: string;
+  titleId: string;
+  channelName: string;
 }
 
 export interface WiiUOptions {
@@ -58,16 +58,16 @@ export async function detectOptions(
         platform: "wii",
         region: "us",
         romHashMessage: "Valid US WAD",
-        channelId: "FPUS",
-        title: "fp-us",
+        titleId: "FPUS",
+        channelName: "fp-us",
       };
     case ROM_CRC.JP_WAD:
       return {
         platform: "wii",
         region: "jp",
         romHashMessage: "Valid JP WAD",
-        channelId: "FPJP",
-        title: "fp-jp",
+        titleId: "FPJP",
+        channelName: "fp-jp",
       };
     default: {
       const ext = fileName.toLowerCase().split(".").pop();

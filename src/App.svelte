@@ -28,6 +28,13 @@
     patcher.isAlertVisible = false;
     const options = $state.snapshot(patcher.options);
     if (options == null) return;
+    if (
+      options.platform === "wii" &&
+      !/^[A-Za-z0-9]{4}$/.test(options.titleId)
+    ) {
+      patcher.showError("channel id must be exactly 4 ascii characters");
+      return;
+    }
     patcher.building = true;
 
     try {
@@ -42,6 +49,8 @@
       saveUint8ArrayToFile(await runPatch(settings), patcher.outFileName);
     } catch (error) {
       patcher.showError(error instanceof Error ? error.message : String(error));
+    } finally {
+      patcher.reset();
     }
   }
 </script>

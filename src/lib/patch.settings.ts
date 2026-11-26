@@ -39,8 +39,8 @@ async function wii(
       input,
       rom_patch: romPatch,
       gzi_patch: concatPatch,
-      channel_id: o.channelId,
-      title: o.title,
+      title_id: o.titleId,
+      channel_name: o.channelName,
       dol_patch: {
         dol_num: 1,
         load_addr: 0x90000800,

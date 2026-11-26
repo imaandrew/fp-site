@@ -16,21 +16,16 @@
   {#if patcher.options?.platform === "wii"}
     <div transition:slide>
       <div class="flex items-center pb-5 whitespace-nowrap">
-        <p class="mr-3 text-left">Channel title:</p>
-        <Input
-          type="text"
-          id="channel-title"
-          bind:value={patcher.options.title}
-          required
-        />
+        <p class="mr-3 text-left">Channel name:</p>
+        <Input type="text" bind:value={patcher.options.channelName} required />
       </div>
       <div class="flex items-center pb-5 whitespace-nowrap">
-        <p class="mr-3 text-left">Channel id:</p>
+        <p class="mr-3 text-left">Title ID:</p>
         <Input
           type="text"
-          id="channel-id"
-          bind:value={patcher.options.channelId}
+          bind:value={patcher.options.titleId}
           required
+          maxlength={4}
         />
       </div>
     </div>
