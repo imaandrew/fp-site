@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Checkbox, Input, Radio } from "flowbite-svelte";
+  import { Checkbox, Input } from "flowbite-svelte";
   import { getContext } from "svelte";
   import { slide } from "svelte/transition";
 
@@ -9,18 +9,6 @@
 </script>
 
 <div class="platform-settings mb-6 grid gap-1">
-  {#if patcher.options?.platform === "wiiu"}
-    <div transition:slide class="space-y-4">
-      <div class="flex gap-5">
-        <Radio name="version" value="us" bind:group={patcher.options.region}
-          >US</Radio
-        >
-        <Radio name="version" value="jp" bind:group={patcher.options.region}
-          >JP</Radio
-        >
-      </div>
-    </div>
-  {/if}
   <div class="flex items-center py-5 whitespace-nowrap">
     <p class="mr-3 text-left">Output file:</p>
     <Input type="text" id="outfile" bind:value={patcher.outFileName} required />

@@ -1,6 +1,8 @@
 import type { Region, ResultType } from "$wasm/fp_web_patcher";
 
 import { ROM_CRC } from "./constants";
+import { detectRegion } from "./patch";
+import { getCrc } from "./util";
 
 export type Platform = "n64" | "wii" | "wiiu";
 
@@ -20,7 +22,7 @@ export interface WiiOptions {
 
 export interface WiiUOptions {
   platform: "wiiu";
-  region: Region | null;
+  region: Region;
   romHashMessage: string;
   resultType: ResultType;
   enableDarkFilter: boolean;
@@ -29,10 +31,11 @@ export interface WiiUOptions {
 
 export type PlatformOptions = N64Options | WiiOptions | WiiUOptions;
 
-export function detectOptions(
-  crc: number,
+export async function detectOptions(
+  input: Uint8Array,
   fileName: string,
-): PlatformOptions | null {
+): Promise<PlatformOptions | null> {
+  const crc = getCrc(input);
   switch (crc) {
     case ROM_CRC.US_Z64:
     case ROM_CRC.US_V64:
@@ -71,7 +74,7 @@ export function detectOptions(
       if (ext !== "zip" && ext !== "tar") return null;
       return {
         platform: "wiiu",
-        region: null,
+        region: await detectRegion(input),
         romHashMessage: "Wii U Archive",
         resultType: ext,
         enableDarkFilter: false,

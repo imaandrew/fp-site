@@ -20,7 +20,7 @@ export class PatcherState {
   });
 
   outFileName: string = $derived.by(() => {
-    if (this.tag === "" || this.options?.region == null) {
+    if (this.tag === "" || this.options === null) {
       return "";
     }
 
@@ -36,7 +36,7 @@ export class PatcherState {
 
   disableButton: boolean = $derived(
     this.building ||
-      this.options?.region == null ||
+      this.options === null ||
       this.inputData.length === 0 ||
       this.tag === "" ||
       this.outFileName === "",

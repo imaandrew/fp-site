@@ -1,13 +1,28 @@
-import __wbg_init, { patch, type PatcherSettings } from "$wasm/fp_web_patcher";
+import __wbg_init, { detect_wiiu_region, patch } from "$wasm/fp_web_patcher";
 
-self.onmessage = (e: MessageEvent<PatcherSettings>) => {
+import { type WorkerRequest } from "$lib/patch";
+
+self.onmessage = (e: MessageEvent<WorkerRequest>) => {
   __wbg_init()
     .then(() => {
-      const data = patch(e.data);
-      postMessage(
-        { ok: true, data },
-        { transfer: [data.buffer as ArrayBuffer] },
-      );
+      const req = e.data;
+      switch (req.kind) {
+        case "detect":
+          postMessage({
+            ok: true,
+            kind: "detect",
+            region: detect_wiiu_region(req.input),
+          });
+          return;
+        case "patch": {
+          const data = patch(req.settings);
+          postMessage(
+            { ok: true, kind: "patch", data },
+            { transfer: [data.buffer as ArrayBuffer] },
+          );
+          return;
+        }
+      }
     })
     .catch((e: unknown) => {
       console.error(e);

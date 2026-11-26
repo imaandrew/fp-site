@@ -26,6 +26,10 @@ pub enum WiiUError {
     Patcher(#[from] VCDiffDecoderError),
     #[error("Invalid path: {0}")]
     InvalidPath(PathBuf),
+    #[error("No ROM found in archive")]
+    MissingRom,
+    #[error("Could not determine region")]
+    AmbiguousRegion,
 }
 
 const ZIP_MAGIC: [u8; 4] = [0x50, 0x4b, 0x03, 0x04];
@@ -37,6 +41,65 @@ enum ArchiveFormat {
     Unknown,
     Zip,
     Tar,
+}
+
+const ROMS: [(&str, Region); 2] = [("UNMQE0.785", Region::Us), ("Unmqj0.716", Region::Jp)];
+
+fn archive_format(input: &[u8]) -> ArchiveFormat {
+    let Some(magic) = input.get(..4) else {
+        return ArchiveFormat::Unknown;
+    };
+    if magic == ZIP_MAGIC {
+        return ArchiveFormat::Zip;
+    }
+
+    let Some(magic) = input.get(TAR_OFFSET as usize..TAR_OFFSET as usize + 4) else {
+        return ArchiveFormat::Unknown;
+    };
+
+    if magic == TAR_MAGIC {
+        return ArchiveFormat::Tar;
+    }
+
+    ArchiveFormat::Unknown
+}
+
+pub fn detect_region(input: &[u8]) -> Result<Region, WiiUError> {
+    let names: Vec<String> = match archive_format(input) {
+        ArchiveFormat::Zip => ZipArchive::new(Cursor::new(input))?
+            .file_names()
+            .map(|x| x.map(String::from))
+            .collect::<Result<_, _>>()?,
+        ArchiveFormat::Tar => Archive::new(Cursor::new(input))
+            .entries_with_seek()?
+            .map(|e| Ok(e?.path()?.to_string_lossy().into_owned()))
+            .collect::<Result<_, WiiUError>>()?,
+        ArchiveFormat::Unknown => return Err(WiiUError::UnknownArchive),
+    };
+    let found: Vec<Region> = ROMS
+        .iter()
+        .filter(|(rom, _)| {
+            names
+                .iter()
+                .any(|n| Path::new(n).file_name().is_some_and(|f| f == *rom))
+        })
+        .map(|&(_, r)| r)
+        .collect();
+    match found[..] {
+        [r] => Ok(r),
+        [] => Err(WiiUError::MissingRom),
+        _ => Err(WiiUError::AmbiguousRegion),
+    }
+}
+
+fn replaced_required_files(not_replaced: &HashSet<&str>) -> bool {
+    let matched = |x: &str| !not_replaced.contains(&x);
+
+    ((matched("UNMQE0.785") && matched("UNMQE0.z64.ini"))
+        || (matched("Unmqj0.716") && matched("UNMQJ0.z64.ini")))
+        && matched("app.xml")
+        && matched("meta.xml")
+        && matched("FrameLayout.arc")
 }
 
 pub fn patch(s: &mut WiiUPatcherSettings) -> Result<Vec<u8>, WiiUError> {
@@ -86,24 +149,13 @@ pub fn patch(s: &mut WiiUPatcherSettings) -> Result<Vec<u8>, WiiUError> {
         }
     };
 
-    let mut c = Cursor::new(&s.input);
-    let mut sig = vec![0; 4];
-    c.read_exact(&mut sig)?;
-    let mut fmt = ArchiveFormat::Unknown;
-    if sig == ZIP_MAGIC {
-        fmt = ArchiveFormat::Zip;
-    } else {
-        c.seek(std::io::SeekFrom::Start(TAR_OFFSET))?;
-        c.read_exact(&mut sig)?;
-        if sig == TAR_MAGIC {
-            fmt = ArchiveFormat::Tar;
-        }
-    }
+    let fmt = archive_format(&s.input);
 
     if fmt == ArchiveFormat::Unknown {
         return Err(WiiUError::UnknownArchive);
     }
-    c.seek(std::io::SeekFrom::Start(0))?;
+
+    let c = Cursor::new(&s.input);
 
     let output = vec![];
     Ok(match fmt {

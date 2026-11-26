@@ -4,7 +4,7 @@
 
   import type { PatcherState } from "$lib/patcherState.svelte";
   import { detectOptions } from "$lib/platform";
-  import { getCrc, readFileAsUint8Array } from "$lib/util";
+  import { readFileAsUint8Array } from "$lib/util";
 
   const patcher = getContext<PatcherState>("patcher");
   const MAX_INPUT_SIZE = 70000000;
@@ -16,11 +16,17 @@
       return;
     }
     if (f.size >= MAX_INPUT_SIZE) {
+      patcher.clearInput();
       patcher.showError("File too big");
       return;
     }
     patcher.inputData = await readFileAsUint8Array(f);
-    patcher.options = detectOptions(getCrc(patcher.inputData), f.name);
+    try {
+      patcher.options = await detectOptions(patcher.inputData, f.name);
+    } catch (e: unknown) {
+      patcher.clearInput();
+      patcher.showError(e instanceof Error ? e.message : String(e));
+    }
   }
 </script>
 

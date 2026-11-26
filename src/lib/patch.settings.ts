@@ -55,9 +55,6 @@ async function wiiu(
   input: Uint8Array,
   romPatch: Uint8Array,
 ): Promise<PatcherSettings> {
-  if (!o.region) {
-    throw new Error("region not set");
-  }
   let frameLayoutPath = "wiiu/FrameLayout";
   if (o.enableDarkFilter) {
     frameLayoutPath += "_dark";

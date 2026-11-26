@@ -24,15 +24,10 @@
     }
   });
 
-  function savePatchedFile(event: Uint8Array) {
-    saveUint8ArrayToFile(event, patcher.outFileName);
-    patcher.reset();
-  }
-
   async function buildFp() {
     patcher.isAlertVisible = false;
     const options = $state.snapshot(patcher.options);
-    if (options?.region == null) return;
+    if (options == null) return;
     patcher.building = true;
 
     try {
@@ -44,7 +39,7 @@
         patcher.inputData,
         romPatch,
       );
-      savePatchedFile(await runPatch(settings));
+      saveUint8ArrayToFile(await runPatch(settings), patcher.outFileName);
     } catch (error) {
       patcher.showError(error instanceof Error ? error.message : String(error));
     }

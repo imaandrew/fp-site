@@ -1,4 +1,4 @@
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use thiserror::Error;
 use tsify::{Ts, Tsify};
 use wasm_bindgen::prelude::*;
@@ -79,11 +79,16 @@ pub enum ResultType {
     Tar,
 }
 
-#[derive(Tsify, Deserialize, PartialEq)]
+#[derive(Tsify, Serialize, Deserialize, PartialEq, Clone, Copy)]
 #[serde(rename_all = "lowercase")]
-enum Region {
+pub enum Region {
     Us,
     Jp,
+}
+
+#[wasm_bindgen]
+pub fn detect_wiiu_region(input: &[u8]) -> Result<Ts<Region>, JsError> {
+    Ok(Ts::from_rust(&wiiu::detect_region(input)?)?)
 }
 
 #[derive(Tsify, Deserialize)]
