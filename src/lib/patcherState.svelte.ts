@@ -46,11 +46,13 @@ export class PatcherState {
     this.building = false;
   }
 
+  clearInput() {
+    this.inputData = new Uint8Array();
+    this.options = null;
+  }
+
   showError(message: string) {
     this.alertText = message;
     this.isAlertVisible = true;
-    this.inputData = new Uint8Array();
-    this.options = null;
-    this.reset();
   }
 }
