@@ -2,10 +2,10 @@ use crate::n64::VCDiffDecoderError;
 use crate::{Region, WiiUPatcherSettings, n64_decode};
 use aho_corasick::{AhoCorasick, BuildError, MatchKind};
 use std::collections::HashSet;
-use std::io::{self, Cursor, Read, Seek, Write};
+use std::io::{self, Cursor, Read, Write};
 use std::path::{Path, PathBuf};
 use std::str;
-use tar::{Archive, Builder, Header};
+use tar::{Archive, Builder};
 use thiserror::Error;
 use zip::write::SimpleFileOptions;
 use zip::{CompressionMethod, ZipArchive, result::ZipError, write::ZipWriter};
@@ -26,6 +26,10 @@ pub enum WiiUError {
     Patcher(#[from] VCDiffDecoderError),
     #[error("Invalid path: {0}")]
     InvalidPath(PathBuf),
+    #[error("Invalid archive")]
+    InvalidArchive,
+    #[error("Archive missing files")]
+    MissingFiles,
     #[error("No ROM found in archive")]
     MissingRom,
     #[error("Could not determine region")]
@@ -103,12 +107,14 @@ fn replaced_required_files(not_replaced: &HashSet<&str>) -> bool {
 }
 
 pub fn patch(s: &mut WiiUPatcherSettings) -> Result<Vec<u8>, WiiUError> {
-    let replace_list: HashSet<&'static str> = HashSet::from([
-        "content/rom/UNMQE0.785",
-        "content/rom/Unmqj0.716",
-        "code/app.xml",
-        "meta/meta.xml",
-        "content/FrameLayout.arc",
+    let mut replace_list: HashSet<&'static str> = HashSet::from([
+        "UNMQE0.785",
+        "Unmqj0.716",
+        "UNMQE0.z64.ini",
+        "UNMQJ0.z64.ini",
+        "app.xml",
+        "meta.xml",
+        "FrameLayout.arc",
     ]);
 
     let title_id = format!(
@@ -137,15 +143,11 @@ pub fn patch(s: &mut WiiUPatcherSettings) -> Result<Vec<u8>, WiiUError> {
 
     let replace_file = |p: &str, d: Vec<u8>| -> Result<Vec<u8>, WiiUError> {
         match p {
-            "content/rom/UNMQE0.785" | "content/rom/Unmqj0.716" => {
-                Ok(n64_decode(&d, &s.rom_patch)?)
-            }
-            "content/config/UNMQE0.z64.ini" | "content/config/UNMQJ0.z64.ini" => {
-                Ok(std::mem::take(&mut s.config))
-            }
-            "code/app.xml" | "meta/meta.xml" => Ok(ac.replace_all_bytes(&d, replacements)),
-            "content/FrameLayout.arc" => Ok(std::mem::take(&mut s.frame_layout)),
-            _ => unreachable!(),
+            "UNMQE0.785" | "Unmqj0.716" => Ok(n64_decode(&d, &s.rom_patch)?),
+            "UNMQE0.z64.ini" | "UNMQJ0.z64.ini" => Ok(std::mem::take(&mut s.config)),
+            "app.xml" | "meta.xml" => Ok(ac.replace_all_bytes(&d, replacements)),
+            "FrameLayout.arc" => Ok(std::mem::take(&mut s.frame_layout)),
+            _ => Ok(d),
         }
     };
 
@@ -158,18 +160,24 @@ pub fn patch(s: &mut WiiUPatcherSettings) -> Result<Vec<u8>, WiiUError> {
     let c = Cursor::new(&s.input);
 
     let output = vec![];
-    Ok(match fmt {
-        ArchiveFormat::Zip => edit_zip(c, Cursor::new(output), &replace_list, replace_file)?,
-        ArchiveFormat::Tar => edit_tar(c, Cursor::new(output), &replace_list, replace_file)?,
+    let f = Ok(match fmt {
+        ArchiveFormat::Zip => edit_zip(c, Cursor::new(output), &mut replace_list, replace_file)?,
+        ArchiveFormat::Tar => edit_tar(c, Cursor::new(output), &mut replace_list, replace_file)?,
         ArchiveFormat::Unknown => unreachable!(),
     }
-    .into_inner())
+    .into_inner());
+
+    if !replaced_required_files(&replace_list) {
+        return Err(WiiUError::MissingFiles);
+    }
+
+    f
 }
 
 fn edit_zip<R: Read + io::Seek, W: Write + io::Seek>(
     data: R,
     out: W,
-    replace: &HashSet<&'static str>,
+    replace: &mut HashSet<&'static str>,
     mut edit: impl FnMut(&str, Vec<u8>) -> Result<Vec<u8>, WiiUError>,
 ) -> Result<W, WiiUError> {
     let mut input = ZipArchive::new(data)?;
@@ -178,15 +186,24 @@ fn edit_zip<R: Read + io::Seek, W: Write + io::Seek>(
 
     for i in 0..input.len() {
         let mut f = input.by_index(i)?;
-        if !replace.contains(&*f.name()?) {
+        let path = f.enclosed_name().ok_or(WiiUError::InvalidArchive)?;
+        let fname = path
+            .file_name()
+            .ok_or(WiiUError::InvalidPath(path.clone()))?
+            .to_str()
+            .ok_or(WiiUError::InvalidPath(path.clone()))?
+            .to_string();
+        if !replace.contains(fname.as_str()) {
             output.raw_copy_file(f)?;
             continue;
         }
 
+        replace.remove(fname.as_str());
+
         let mut contents = Vec::with_capacity(f.size() as usize);
         f.read_to_end(&mut contents)?;
-        output.start_file(&f.name()?, options)?;
-        output.write_all(&edit(&f.name()?, contents)?)?;
+        output.start_file_from_path(path, options)?;
+        output.write_all(&edit(&fname, contents)?)?;
     }
 
     Ok(output.finish()?)
@@ -195,7 +212,7 @@ fn edit_zip<R: Read + io::Seek, W: Write + io::Seek>(
 fn edit_tar<R: Read, W: Write>(
     data: R,
     out: W,
-    replace: &HashSet<&'static str>,
+    replace: &mut HashSet<&'static str>,
     mut edit: impl FnMut(&str, Vec<u8>) -> Result<Vec<u8>, WiiUError>,
 ) -> Result<W, WiiUError> {
     let mut input = Archive::new(data);
@@ -203,22 +220,27 @@ fn edit_tar<R: Read, W: Write>(
 
     for e in input.entries()? {
         let mut e = e?;
-        let path = e
-            .path()?
-            .into_owned()
-            .into_string()
-            .map_err(WiiUError::InvalidPath)?;
-        let mut header = Header::new_gnu();
-        if !replace.contains(path.as_str()) {
-            header.set_size(e.size());
-            header.set_cksum();
-            output.append_data(&mut header, Path::new(&path), e)?;
+        let path = e.path()?.to_path_buf();
+        let mut header = e.header().clone();
+        let fname = if let Some(p) = path.file_name() {
+            p.to_str()
+                .ok_or(WiiUError::InvalidPath(path.to_path_buf()))?
+                .to_string()
+        } else {
+            output.append_data(&mut header, path, e)?;
+            continue;
+        };
+
+        if !replace.contains(fname.as_str()) {
+            output.append_data(&mut header, path, e)?;
             continue;
         }
 
+        replace.remove(fname.as_str());
+
         let mut contents = Vec::with_capacity(e.size() as usize);
         e.read_to_end(&mut contents)?;
-        let p = edit(&path, contents)?;
+        let p = edit(&fname, contents)?;
         header.set_size(p.len() as u64);
         header.set_cksum();
         output.append_data(&mut header, path, &*p)?;
