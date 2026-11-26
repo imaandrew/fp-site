@@ -147,15 +147,15 @@ impl Wad {
         let tmd = r.take(tmd_len)?.to_vec();
         r.align(WAD_PADDING);
 
+        if tik.len() < tik::PADDING + size_of::<u16>() {
+            return Err(WadError::MalformedTik);
+        }
+
         let title_key = Self::decrypt_title_key(&tik)?;
         let n = read_be16(&tmd, tmd::NUM_CONTENTS) as usize;
 
-        if tmd.len() < tmd::CMD_SIZE + n * tmd::CMD_SIZE {
+        if tmd.len() < tmd::CMD_START + n * tmd::CMD_SIZE {
             return Err(WadError::MalformedTmd);
-        }
-
-        if tik.len() < tik::PADDING + size_of::<u16>() {
-            return Err(WadError::MalformedTik);
         }
 
         let mut wad = Wad {
