@@ -50,7 +50,7 @@ impl AddrCache {
         } else if mode >= 2 && m < self.near.len() {
             let a = r.varint()?;
             self.near[m]
-                .checked_add(r.varint()?)
+                .checked_add(a)
                 .ok_or(N64Error::InvalidAddr(a))?
         } else {
             let m = mode as usize - (2 + self.near.len());
