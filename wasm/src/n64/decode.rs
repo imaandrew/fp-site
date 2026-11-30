@@ -108,13 +108,17 @@ pub fn decode(source: &[u8], delta: &[u8]) -> Result<Vec<u8>, N64Error> {
                     if addr >= here {
                         return Err(N64Error::InvalidAddr(addr as u32));
                     }
-                    for k in 0..size {
-                        let a = addr + k;
-                        out.push(if a < segment.len() {
-                            segment[a]
-                        } else {
-                            out[a - segment.len()]
-                        });
+                    if addr + size <= segment.len() {
+                        out.extend_from_slice(&segment[addr..][..size]);
+                    } else {
+                        for k in 0..size {
+                            let a = addr + k;
+                            out.push(if a < segment.len() {
+                                segment[a]
+                            } else {
+                                out[a - segment.len()]
+                            });
+                        }
                     }
                 }
             }
