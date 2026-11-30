@@ -32,10 +32,9 @@ mod reader;
 pub mod wii;
 pub mod wiiu;
 
-fn n64_decode(rom: &[u8], patch: &[u8]) -> Result<Vec<u8>, VCDiffDecoderError> {
-    let mut x = n64::decode::VCDiffDecoder::new(patch, rom);
-    x.decode()
-}
+const ROM_CONTENT: usize = 5;
+const ROMC_PATH: &str = "./romc";
+const REGION_FREE: u16 = 3;
 
 #[derive(Tsify, Deserialize)]
 pub struct N64PatcherSettings {
@@ -134,8 +133,8 @@ fn patch_n64(s: &N64PatcherSettings) -> Result<Vec<u8>, PatchError> {
 
 fn patch_wii(s: &WiiPatcherSettings) -> Result<Vec<u8>, PatchError> {
     let mut wad = Wad::decode(&s.input)?;
-    let mut arc = U8Archive::new(wad.get_content(5)?)?;
-    let mut n = arc.open("./romc")?;
+    let mut arc = U8Archive::new(wad.get_content(ROM_CONTENT)?)?;
+    let mut n = arc.open(ROMC_PATH)?;
     let rom = Romc::decode(arc.read(&n)?);
     let patched_rom = n64::decode_xdelta(&rom, &s.rom_patch)?;
     arc.replace_file(&mut n, &Romc::encode(&patched_rom))?;
@@ -144,9 +143,9 @@ fn patch_wii(s: &WiiPatcherSettings) -> Result<Vec<u8>, PatchError> {
             .as_bytes()
             .try_into()
             .map_err(|_| WadError::InvalidTitleId(s.title_id.clone()))?,
-    )?;
+    );
     wad.set_channel_name(&s.channel_name)?;
-    wad.set_region(3);
+    wad.set_region(REGION_FREE);
     wad.apply_gzi(&s.gzi_patch)?;
     wad.apply_dol_patch(&s.dol_patch)?;
     Ok(wad.encode())

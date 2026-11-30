@@ -83,7 +83,7 @@ pub enum WadError {
     #[error("unable to decrypt {0}")]
     DecryptionError(String),
     #[error("content {0} hash mismatch. expected {1:#?}, got {2:#?}")]
-    ContentHashMismatch(usize, Vec<u8>, Vec<u8>),
+    ContentHashMismatch(usize, [u8; 20], [u8; 20]),
     #[error("invalid gzi patch line: {0}")]
     InvalidGzi(String),
     #[error("invalid gzi patch: content file not specified")]
@@ -152,6 +152,11 @@ impl Wad {
         }
 
         let title_key = Self::decrypt_title_key(&tik)?;
+
+        if tmd.len() < tmd::NUM_CONTENTS + 2 {
+            return Err(WadError::MalformedTmd);
+        }
+
         let n = read_be16(&tmd, tmd::NUM_CONTENTS) as usize;
 
         if tmd.len() < tmd::CMD_START + n * tmd::CMD_SIZE {
@@ -181,8 +186,8 @@ impl Wad {
             if *expected_hash != actual_hash {
                 return Err(WadError::ContentHashMismatch(
                     i,
-                    expected_hash.into(),
-                    actual_hash.into(),
+                    expected_hash.try_into().expect("hash has 20 elements"),
+                    actual_hash,
                 ));
             }
 
@@ -320,11 +325,19 @@ impl Wad {
 
     pub fn apply_dol_patch(&mut self, patch: &DolPatch) -> Result<(), WadError> {
         let dol = self.get_content(patch.dol_num)?;
+        if dol.len() < 0x100 {
+            return Err(WadError::MalformedContent(patch.dol_num));
+        }
+
         let slot = (0..dol::NUM_SEGMENTS)
             .find(|&i| read_be32(dol, i * 4) == 0)
             .ok_or(WadError::NoTextSegments(patch.dol_num))?;
 
         let insert_at = read_be32(dol, dol::DATA_OFFSET) as usize;
+        if insert_at > dol.len() {
+            return Err(WadError::MalformedContent(patch.dol_num));
+        }
+
         let size = align_num(patch.data.len(), 32);
         let mut section = patch.data.clone();
         section.resize(size, 0);
@@ -343,10 +356,9 @@ impl Wad {
         Ok(())
     }
 
-    pub fn set_title_id(&mut self, title_id: [u8; 4]) -> Result<(), WadError> {
+    pub fn set_title_id(&mut self, title_id: [u8; 4]) {
         self.tik[tik::TITLE_ID + 4..][..4].copy_from_slice(&title_id);
         self.tmd[tmd::TITLE_ID + 4..][..4].copy_from_slice(&title_id);
-        Ok(())
     }
 
     pub fn set_channel_name(&mut self, name: &str) -> Result<(), WadError> {

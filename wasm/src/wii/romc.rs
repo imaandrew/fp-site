@@ -133,7 +133,7 @@ impl Romc {
             return vec![];
         }
 
-        let size = input.len() / FOUR_MBIT;
+        let size = input.len().div_ceil(FOUR_MBIT);
         let mut code_buf = [0; 17];
         let mut index = 1;
         let mut mask = 0x80;
