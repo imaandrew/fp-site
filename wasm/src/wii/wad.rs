@@ -82,7 +82,7 @@ pub enum WadError {
     ReaderError(#[from] ReaderError),
     #[error("unable to decrypt {0}")]
     DecryptionError(String),
-    #[error("content {0} hash mismatch. expected {1:#?}, got {2:#?}")]
+    #[error("content {0} hash mismatch. expected {1:02x?}, got {2:02x?}")]
     ContentHashMismatch(usize, [u8; 20], [u8; 20]),
     #[error("invalid gzi patch line: {0}")]
     InvalidGzi(String),
