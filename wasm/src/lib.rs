@@ -5,7 +5,7 @@ use wasm_bindgen::prelude::*;
 use wii::{romc::Romc, u8::U8Error, wad::WadError};
 
 use crate::{
-    n64::VCDiffDecoderError,
+    n64::N64Error,
     wii::{u8::U8Archive, wad::Wad},
     wiiu::WiiUError,
 };
@@ -16,7 +16,7 @@ pub enum PatchError {
     #[error("invalid settings: {0}")]
     Settings(#[from] serde_wasm_bindgen::Error),
     #[error("n64: {0}")]
-    N64(#[from] VCDiffDecoderError),
+    N64(#[from] N64Error),
     #[error("wad: {0}")]
     Wad(#[from] WadError),
     #[error("u8 archive: {0}")]
@@ -129,7 +129,7 @@ pub fn patch(s: Ts<PatcherSettings>) -> Result<Vec<u8>, JsError> {
 }
 
 fn patch_n64(s: &N64PatcherSettings) -> Result<Vec<u8>, PatchError> {
-    Ok(n64_decode(&s.input, &s.rom_patch)?)
+    Ok(n64::decode_xdelta(&s.input, &s.rom_patch)?)
 }
 
 fn patch_wii(s: &WiiPatcherSettings) -> Result<Vec<u8>, PatchError> {
@@ -137,7 +137,7 @@ fn patch_wii(s: &WiiPatcherSettings) -> Result<Vec<u8>, PatchError> {
     let mut arc = U8Archive::new(wad.get_content(5)?)?;
     let mut n = arc.open("./romc")?;
     let rom = Romc::decode(arc.read(&n)?);
-    let patched_rom = n64_decode(&rom, &s.rom_patch)?;
+    let patched_rom = n64::decode_xdelta(&rom, &s.rom_patch)?;
     arc.replace_file(&mut n, &Romc::encode(&patched_rom))?;
     wad.set_title_id(
         s.title_id

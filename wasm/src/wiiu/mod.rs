@@ -1,5 +1,5 @@
-use crate::n64::VCDiffDecoderError;
-use crate::{Region, WiiUPatcherSettings, n64_decode};
+use crate::n64::{N64Error, decode_xdelta};
+use crate::{Region, WiiUPatcherSettings};
 use aho_corasick::{AhoCorasick, BuildError, MatchKind};
 use std::collections::HashSet;
 use std::io::{self, Cursor, Read, Write};
@@ -23,7 +23,7 @@ pub enum WiiUError {
     #[error(transparent)]
     AhoCorasick(#[from] BuildError),
     #[error(transparent)]
-    Patcher(#[from] VCDiffDecoderError),
+    Patcher(#[from] N64Error),
     #[error("Invalid path: {0}")]
     InvalidPath(PathBuf),
     #[error("Invalid archive")]
@@ -143,7 +143,7 @@ pub fn patch(s: &mut WiiUPatcherSettings) -> Result<Vec<u8>, WiiUError> {
 
     let replace_file = |p: &str, d: Vec<u8>| -> Result<Vec<u8>, WiiUError> {
         match p {
-            "UNMQE0.785" | "Unmqj0.716" => Ok(n64_decode(&d, &s.rom_patch)?),
+            "UNMQE0.785" | "Unmqj0.716" => Ok(decode_xdelta(&d, &s.rom_patch)?),
             "UNMQE0.z64.ini" | "UNMQJ0.z64.ini" => Ok(std::mem::take(&mut s.config)),
             "app.xml" | "meta.xml" => Ok(ac.replace_all_bytes(&d, replacements)),
             "FrameLayout.arc" => Ok(std::mem::take(&mut s.frame_layout)),

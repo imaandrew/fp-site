@@ -4,6 +4,8 @@ use thiserror::Error;
 pub enum ReaderError {
     #[error("index out of bounds")]
     IndexOutOfBounds,
+    #[error("overflow")]
+    Overflow,
 }
 
 macro_rules! read_be {
@@ -38,7 +40,23 @@ impl Reader<'_> {
         self.offset += n;
     }
 
-    read_be!(u32);
+    pub fn at_end(&self) -> bool {
+        self.offset >= self.data.len()
+    }
+
+    read_be!(u8, u32);
+
+    pub fn varint(&mut self) -> Result<u32, ReaderError> {
+        let mut r: u32 = 0;
+
+        loop {
+            let b = self.u8()?;
+            r = r.checked_mul(128).ok_or(ReaderError::Overflow)? | u32::from(b & 0x7f);
+            if b & 0x80 == 0 {
+                return Ok(r);
+            }
+        }
+    }
 }
 
 impl<'a> Reader<'a> {
