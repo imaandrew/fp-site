@@ -98,8 +98,8 @@ pub fn detect_region(input: &[u8]) -> Result<Region, WiiUError> {
 
 pub fn patch(s: &mut WiiUPatcherSettings) -> Result<Vec<u8>, WiiUError> {
     let (rom, ini) = match s.region {
-        Region::Jp => ("Unmqj0.716", "UNMQJ0.z64.ini"),
-        Region::Us => ("UNMQE0.785", "UNMQE0.z64.ini"),
+        Region::Jp => ("Unmqj0.716", "UNMQJ0.716.ini"),
+        Region::Us => ("UNMQE0.785", "UNMQE0.785.ini"),
     };
     let mut replace_list = HashSet::from([rom, ini, "app.xml", "meta.xml", "FrameLayout.arc"]);
 
@@ -130,7 +130,7 @@ pub fn patch(s: &mut WiiUPatcherSettings) -> Result<Vec<u8>, WiiUError> {
     let replace_file = |p: &str, d: Vec<u8>| -> Result<Vec<u8>, WiiUError> {
         match p {
             "UNMQE0.785" | "Unmqj0.716" => Ok(decode_xdelta(&d, &s.rom_patch)?),
-            "UNMQE0.z64.ini" | "UNMQJ0.z64.ini" => Ok(std::mem::take(&mut s.config)),
+            "UNMQE0.785.ini" | "UNMQJ0.716.ini" => Ok(std::mem::take(&mut s.config)),
             "app.xml" | "meta.xml" => Ok(ac.replace_all_bytes(&d, replacements)),
             "FrameLayout.arc" => Ok(std::mem::take(&mut s.frame_layout)),
             _ => Ok(d),
