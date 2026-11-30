@@ -28,8 +28,8 @@ pub enum WiiUError {
     InvalidPath(PathBuf),
     #[error("Invalid archive")]
     InvalidArchive,
-    #[error("Archive missing files")]
-    MissingFiles,
+    #[error("Archive missing files: {0}")]
+    MissingFiles(String),
     #[error("No ROM found in archive")]
     MissingRom,
     #[error("Could not determine region")]
@@ -96,26 +96,12 @@ pub fn detect_region(input: &[u8]) -> Result<Region, WiiUError> {
     }
 }
 
-fn replaced_required_files(not_replaced: &HashSet<&str>) -> bool {
-    let matched = |x: &str| !not_replaced.contains(&x);
-
-    ((matched("UNMQE0.785") && matched("UNMQE0.z64.ini"))
-        || (matched("Unmqj0.716") && matched("UNMQJ0.z64.ini")))
-        && matched("app.xml")
-        && matched("meta.xml")
-        && matched("FrameLayout.arc")
-}
-
 pub fn patch(s: &mut WiiUPatcherSettings) -> Result<Vec<u8>, WiiUError> {
-    let mut replace_list: HashSet<&'static str> = HashSet::from([
-        "UNMQE0.785",
-        "Unmqj0.716",
-        "UNMQE0.z64.ini",
-        "UNMQJ0.z64.ini",
-        "app.xml",
-        "meta.xml",
-        "FrameLayout.arc",
-    ]);
+    let (rom, ini) = match s.region {
+        Region::Jp => ("Unmqj0.716", "UNMQJ0.z64.ini"),
+        Region::Us => ("UNMQE0.785", "UNMQE0.z64.ini"),
+    };
+    let mut replace_list = HashSet::from([rom, ini, "app.xml", "meta.xml", "FrameLayout.arc"]);
 
     let title_id = format!(
         "000500007080{:02X}{:02X}",
@@ -167,8 +153,10 @@ pub fn patch(s: &mut WiiUPatcherSettings) -> Result<Vec<u8>, WiiUError> {
     }
     .into_inner());
 
-    if !replaced_required_files(&replace_list) {
-        return Err(WiiUError::MissingFiles);
+    if !replace_list.is_empty() {
+        let mut missing: Vec<_> = replace_list.into_iter().collect();
+        missing.sort_unstable();
+        return Err(WiiUError::MissingFiles(missing.join(", ")));
     }
 
     f
