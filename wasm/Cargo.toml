@@ -4,7 +4,7 @@ version = "0.5.0"
 edition = "2024"
 description = "A wasm application that makes it easy to patch N64 roms for multiple platforms"
 repository = "https://github.com/imaandrew/fp-site"
-license = "MIT OR Apache-2.0"
+license = "MIT"
 
 [lib]
 crate-type = ["cdylib", "rlib"]
