@@ -28,7 +28,12 @@ self.onmessage = (e: MessageEvent<WorkerRequest>) => {
       console.error(e);
       postMessage({
         ok: false,
-        error: e instanceof Error ? e.message : String(e),
+        error:
+          e instanceof WebAssembly.RuntimeError
+            ? "internal patcher error (details in the browser console)"
+            : e instanceof Error
+              ? e.message
+              : String(e),
       });
     });
 };
