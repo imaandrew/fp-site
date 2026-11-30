@@ -10,6 +10,7 @@
   const MAX_INPUT_SIZE = 70000000;
 
   async function handleFileSelect(event: Event) {
+    patcher.isAlertVisible = false;
     const target = event.target as HTMLInputElement;
     const f = target.files?.[0];
     if (!f) {
@@ -20,9 +21,12 @@
       patcher.showError("File too big");
       return;
     }
-    patcher.inputData = await readFileAsUint8Array(f);
     try {
-      patcher.options = await detectOptions(patcher.inputData, f.name);
+      patcher.inputData = await readFileAsUint8Array(f);
+      let selectSeq = 0;
+      const seq = ++selectSeq;
+      const opts = await detectOptions(patcher.inputData, f.name);
+      if (seq === selectSeq) patcher.options = opts;
     } catch (e: unknown) {
       patcher.clearInput();
       patcher.showError(e instanceof Error ? e.message : String(e));
