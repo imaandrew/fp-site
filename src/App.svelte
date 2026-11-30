@@ -32,7 +32,7 @@
       options.platform === "wii" &&
       !/^[A-Za-z0-9]{4}$/.test(options.titleId)
     ) {
-      patcher.showError("channel id must be exactly 4 ascii characters");
+      patcher.showError("title id must be exactly 4 ascii characters");
       return;
     }
     patcher.building = true;

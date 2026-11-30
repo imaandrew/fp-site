@@ -53,7 +53,7 @@ async function fireWorker(req: WorkerRequest): Promise<WorkerSucceeded> {
 
 export async function runPatch(settings: PatcherSettings): Promise<Uint8Array> {
   const resp = await fireWorker({ kind: "patch", settings });
-  if (resp.kind == "patch") {
+  if (resp.kind === "patch") {
     return resp.data;
   }
 
@@ -62,7 +62,7 @@ export async function runPatch(settings: PatcherSettings): Promise<Uint8Array> {
 
 export async function detectRegion(input: Uint8Array): Promise<Region> {
   const resp = await fireWorker({ kind: "detect", input });
-  if (resp.kind == "detect") {
+  if (resp.kind === "detect") {
     return resp.region;
   }
 

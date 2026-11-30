@@ -39,7 +39,8 @@ export class PatcherState {
       this.options === null ||
       this.inputData.length === 0 ||
       this.tag === "" ||
-      this.outFileName === "",
+      this.outFileName === "" ||
+      (this.options.platform === "wii" && this.options.channelName.trim() === ""),
   );
 
   reset() {
