@@ -19,6 +19,12 @@
       "matchUpdateTypes": ["minor", "patch", "digest", "pin", "pinDigest"],
       "groupName": "github actions",
       "groupSlug": "github-actions"
+    },
+    {
+      "description": "Keep Rust toolchain bumps in their own PR",
+      "matchDepNames": ["rust"],
+      "groupName": "rust toolchain",
+      "groupSlug": "rust-toolchain"
     }
   ],
   "customManagers": [
@@ -29,6 +35,15 @@
       "matchStrings": ["tool: wasm-pack@(?<currentValue>\\S+)"],
       "datasourceTemplate": "crate",
       "depNameTemplate": "wasm-pack"
+    },
+    {
+      "description": "Rust toolchain version in rust-toolchain.toml",
+      "customType": "regex",
+      "managerFilePatterns": ["/^rust-toolchain\\.toml$/"],
+      "matchStrings": ["channel\\s*=\\s*\"(?<currentValue>\\d+\\.\\d+\\.\\d+)\""],
+      "datasourceTemplate": "github-tags",
+      "packageNameTemplate": "rust-lang/rust",
+      "depNameTemplate": "rust"
     }
   ],
   "vulnerabilityAlerts": {
