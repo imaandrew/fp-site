@@ -122,7 +122,9 @@ jobs:
       - run: pnpm exec vercel pull --yes --environment="$DEPLOY_ENV"
       - run: pnpm exec vercel build $PROD_FLAG
       - id: deploy
-        run: echo "url=$(pnpm exec vercel deploy --prebuilt $PROD_FLAG)" >> "$GITHUB_OUTPUT"
+        run: |
+          url=$(pnpm exec vercel deploy --prebuilt $PROD_FLAG)
+          echo "url=$url" >> "$GITHUB_OUTPUT"
 
       - name: Comment preview URL on PR
         if: github.event_name == 'pull_request' && success()
