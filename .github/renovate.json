@@ -9,6 +9,7 @@
   "labels": ["dependencies"],
   "timezone": "America/Toronto",
   "automerge": true,
+  "automergeStrategy": "squash",
   "major": {
     "automerge": false
   },
