@@ -104,11 +104,11 @@ pub fn patch(s: &mut WiiUPatcherSettings) -> Result<Vec<u8>, WiiUError> {
     let mut replace_list = HashSet::from([rom, ini, "app.xml", "meta.xml", "FrameLayout.arc"]);
 
     let title_id = format!(
-        "000500007080{:02X}{:02X}",
+        "000500004650{:02X}{:02X}",
         if s.region == Region::Us { b'U' } else { b'J' },
         (s.enable_dark_filter as u8) << 4 | (s.enable_widescreen as u8) << 5
     );
-    let group_id = format!("0000{}", &title_id[10..14]);
+    let group_id = &title_id[6..14];
     let patterns = &[
         "NACE",
         "NAEJ",
@@ -120,7 +120,7 @@ pub fn patch(s: &mut WiiUPatcherSettings) -> Result<Vec<u8>, WiiUError> {
         "00001996",
     ];
     let replacements = &[
-        "FPUS", "FPJP", "fp-us", "fp-jp", &title_id, &title_id, &group_id, &group_id,
+        "FPUS", "FPJP", "fp-us", "fp-jp", &title_id, &title_id, group_id, group_id,
     ];
 
     let ac = AhoCorasick::builder()
