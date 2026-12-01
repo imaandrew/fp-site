@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { Label } from "flowbite-svelte";
   import { onMount, setContext } from "svelte";
 
   import { runPatch } from "$lib/patch";
@@ -55,14 +54,16 @@
   }
 </script>
 
-<main
-  class="flex h-screen flex-col items-center justify-center overflow-hidden"
->
+<main class="flex min-h-screen flex-col items-center justify-center px-4 py-8">
   <div
-    class="container flex max-w-md flex-col items-center justify-center rounded border border-sky-500 p-8 dark:text-white"
+    class="flex w-full max-w-md flex-col gap-6 rounded-lg border border-sky-500 p-6 sm:p-8 dark:text-white"
   >
-    <h1 class="text-4xl font-bold">fp web patcher</h1>
-    <Label class="pb-8">current fp version: {patcher.tag}</Label>
+    <header class="text-center">
+      <h1 class="text-4xl font-bold">fp web patcher</h1>
+      <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+        current fp version: {patcher.tag || "loading..."}
+      </p>
+    </header>
 
     <FileUploader />
 

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Checkbox, Input } from "flowbite-svelte";
+  import { Checkbox, Input, Label } from "flowbite-svelte";
   import { getContext } from "svelte";
   import { slide } from "svelte/transition";
 
@@ -8,30 +8,35 @@
   const patcher = getContext<PatcherState>("patcher");
 </script>
 
-<div class="platform-settings mb-6 grid gap-1">
-  <div class="flex items-center py-5 whitespace-nowrap">
-    <p class="mr-3 text-left">Output file:</p>
-    <Input type="text" id="outfile" bind:value={patcher.outFileName} required />
-  </div>
+<div class="grid w-full grid-cols-[auto_1fr] items-center gap-x-3 gap-y-4">
+  <Label for="outfile" class="whitespace-nowrap">Output file</Label>
+  <Input type="text" id="outfile" bind:value={patcher.outFileName} required />
+
   {#if patcher.options?.platform === "wii"}
-    <div transition:slide>
-      <div class="flex items-center pb-5 whitespace-nowrap">
-        <p class="mr-3 text-left">Channel name:</p>
-        <Input type="text" bind:value={patcher.options.channelName} required />
-      </div>
-      <div class="flex items-center pb-5 whitespace-nowrap">
-        <p class="mr-3 text-left">Title ID:</p>
-        <Input
-          type="text"
-          bind:value={patcher.options.titleId}
-          required
-          maxlength={4}
-        />
-      </div>
+    <div
+      transition:slide
+      class="col-span-2 grid grid-cols-subgrid items-center gap-y-4"
+    >
+      <Label for="channelName" class="whitespace-nowrap">Channel name</Label>
+      <Input
+        type="text"
+        id="channelName"
+        bind:value={patcher.options.channelName}
+        required
+      />
+      <Label for="titleId" class="whitespace-nowrap">Title ID</Label>
+      <Input
+        type="text"
+        id="titleId"
+        bind:value={patcher.options.titleId}
+        required
+        maxlength={4}
+      />
     </div>
   {/if}
+
   {#if patcher.options?.platform === "wiiu"}
-    <div transition:slide class="space-y-4">
+    <div transition:slide class="col-span-2 flex flex-wrap gap-x-6 gap-y-2">
       <Checkbox bind:checked={patcher.options.enableDarkFilter}>
         Dark filter
       </Checkbox>
