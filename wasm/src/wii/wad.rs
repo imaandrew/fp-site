@@ -263,6 +263,7 @@ impl Wad {
         let patch = String::from_utf8_lossy(p);
 
         for l in patch.lines() {
+            let l = l.trim();
             if l.is_empty() || l.starts_with('#') {
                 continue;
             }
