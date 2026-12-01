@@ -195,8 +195,8 @@ importers:
         specifier: ^1.10.10
         version: 1.31.0(rollup@4.59.0)(svelte@5.59.1(@typescript-eslint/types@8.57.1))(tailwindcss@4.3.5)
       flowbite-svelte-icons:
-        specifier: ^2.2.1
-        version: 2.3.0(svelte@5.59.1(@typescript-eslint/types@8.57.1))
+        specifier: ^3.0.0
+        version: 3.1.0(svelte@5.59.1(@typescript-eslint/types@8.57.1))
     devDependencies:
       '@eslint/js':
         specifier: 10.0.1
@@ -2173,8 +2173,8 @@ packages:
   flowbite-datepicker@2.0.0:
     resolution: {integrity: sha512-m81hl0Bimq45MUg4maJLOnXrX+C9lZ0AkjMb9uotuVUSr729k/YiymWDfVAm63AYDH7g7y3rI3ke3XaBzWWqLw==}
 
-  flowbite-svelte-icons@2.3.0:
-    resolution: {integrity: sha512-D7EeVAGt3NtufTjps8xKRYyZpAaQbuX+8PkohVqG07RsJf9pWJHwZ+RPBi3kUlECnq0WtYU/3jnLuz7Km4Y79g==}
+  flowbite-svelte-icons@3.1.0:
+    resolution: {integrity: sha512-ZKBFlJY6VbORSo0aHvhqP152/QQN+YKU2upZA6lOkIbTN2vHgENerzd+PnZpLA+os3QbJTG2LKK0l7Zeh1vDBQ==}
     peerDependencies:
       svelte: ^5.0.0
 
@@ -5231,7 +5231,7 @@ snapshots:
     transitivePeerDependencies:
       - rollup
 
-  flowbite-svelte-icons@2.3.0(svelte@5.59.1(@typescript-eslint/types@8.57.1)):
+  flowbite-svelte-icons@3.1.0(svelte@5.59.1(@typescript-eslint/types@8.57.1)):
     dependencies:
       clsx: 2.1.1
       svelte: 5.59.1(@typescript-eslint/types@8.57.1)
