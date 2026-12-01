@@ -98,7 +98,7 @@ pub fn detect_region(input: &[u8]) -> Result<Region, WiiUError> {
 
 pub fn patch(s: &mut WiiUPatcherSettings) -> Result<Vec<u8>, WiiUError> {
     let (rom, ini) = match s.region {
-        Region::Jp => ("Unmqj0.716", "UNMQJ0.716.ini"),
+        Region::Jp => ("Unmqj0.716", "UNMQJ0.706.ini"),
         Region::Us => ("UNMQE0.785", "UNMQE0.785.ini"),
     };
     let mut replace_list = HashSet::from([rom, ini, "app.xml", "meta.xml", "FrameLayout.arc"]);
