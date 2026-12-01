@@ -32,12 +32,12 @@
   {/if}
   {#if patcher.options?.platform === "wiiu"}
     <div transition:slide class="space-y-4">
-      <Checkbox bind:checked={patcher.options.enableDarkFilter}
-        >Dark filter</Checkbox
-      >
-      <Checkbox bind:checked={patcher.options.enableWidescreen}
-        >Widescreen</Checkbox
-      >
+      <Checkbox bind:checked={patcher.options.enableDarkFilter}>
+        Dark filter
+      </Checkbox>
+      <Checkbox bind:checked={patcher.options.enableWidescreen}>
+        Widescreen
+      </Checkbox>
     </div>
   {/if}
 </div>
