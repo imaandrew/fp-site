@@ -34,8 +34,8 @@
   }
 </script>
 
-<div class="w-5/6">
-  <Label for="fileInput" class="pb-2">
+<div class="w-full">
+  <Label for="fileInput" class="flex items-center pb-2">
     {patcher.inputData.length === 0
       ? "Choose base file"
       : (patcher.options?.romHashMessage ?? "Unknown base file")}
@@ -55,6 +55,6 @@
       <span class="sr-only">Show file format information</span>
     </button>
   </Label>
-  <Fileupload id="fileInput" class="mb-2" onchange={handleFileSelect} />
+  <Fileupload id="fileInput" class="mb-1" onchange={handleFileSelect} />
   <Helper>Z64, WAD, ZIP, or TAR.</Helper>
 </div>
