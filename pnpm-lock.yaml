@@ -186,16 +186,16 @@ importers:
   .:
     dependencies:
       crc-32:
-        specifier: ^1.2.2
+        specifier: 1.2.2
         version: 1.2.2
       flowbite:
-        specifier: ^4.0.0
+        specifier: 4.0.2
         version: 4.0.2(rollup@4.59.0)
       flowbite-svelte:
-        specifier: ^1.31.0
+        specifier: 1.31.0
         version: 1.31.0(rollup@4.59.0)(svelte@5.59.2(@typescript-eslint/types@8.74.0))(tailwindcss@4.3.5)
       flowbite-svelte-icons:
-        specifier: ^3.0.0
+        specifier: 3.1.0
         version: 3.1.0(svelte@5.59.2(@typescript-eslint/types@8.74.0))
     devDependencies:
       '@eslint/js':
