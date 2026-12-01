@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Checkbox, Input, Radio } from "flowbite-svelte";
+  import { Checkbox, Input } from "flowbite-svelte";
   import { getContext } from "svelte";
   import { slide } from "svelte/transition";
 
@@ -13,36 +13,31 @@
     <p class="mr-3 text-left">Output file:</p>
     <Input type="text" id="outfile" bind:value={patcher.outFileName} required />
   </div>
-  {#if patcher.platform === "wii"}
+  {#if patcher.options?.platform === "wii"}
     <div transition:slide>
       <div class="flex items-center pb-5 whitespace-nowrap">
-        <p class="mr-3 text-left">Channel title:</p>
-        <Input
-          type="text"
-          id="channel-title"
-          bind:value={patcher.title}
-          required
-        />
+        <p class="mr-3 text-left">Channel name:</p>
+        <Input type="text" bind:value={patcher.options.channelName} required />
       </div>
       <div class="flex items-center pb-5 whitespace-nowrap">
-        <p class="mr-3 text-left">Channel id:</p>
+        <p class="mr-3 text-left">Title ID:</p>
         <Input
           type="text"
-          id="channel-id"
-          bind:value={patcher.channelId}
+          bind:value={patcher.options.titleId}
           required
+          maxlength={4}
         />
       </div>
     </div>
   {/if}
-  {#if patcher.platform === "wiiu"}
+  {#if patcher.options?.platform === "wiiu"}
     <div transition:slide class="space-y-4">
-      <div class="flex gap-5">
-        <Radio name="version" value="us" bind:group={patcher.ver}>US</Radio>
-        <Radio name="version" value="jp" bind:group={patcher.ver}>JP</Radio>
-      </div>
-      <Checkbox bind:checked={patcher.enableDarkFilter}>Dark filter</Checkbox>
-      <Checkbox bind:checked={patcher.enableWidescreen}>Widescreen</Checkbox>
+      <Checkbox bind:checked={patcher.options.enableDarkFilter}
+        >Dark filter</Checkbox
+      >
+      <Checkbox bind:checked={patcher.options.enableWidescreen}
+        >Widescreen</Checkbox
+      >
     </div>
   {/if}
 </div>
