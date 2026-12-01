@@ -41,7 +41,9 @@
       "description": "Rust toolchain version in rust-toolchain.toml",
       "customType": "regex",
       "managerFilePatterns": ["/^rust-toolchain\\.toml$/"],
-      "matchStrings": ["channel\\s*=\\s*\"(?<currentValue>\\d+\\.\\d+\\.\\d+)\""],
+      "matchStrings": [
+        "channel\\s*=\\s*\"(?<currentValue>\\d+\\.\\d+\\.\\d+)\""
+      ],
       "datasourceTemplate": "github-tags",
       "packageNameTemplate": "rust-lang/rust",
       "depNameTemplate": "rust"
