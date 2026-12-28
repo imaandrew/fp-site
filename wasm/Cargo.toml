@@ -21,10 +21,10 @@ serde-wasm-bindgen = "=0.6.5"
 serde_bytes = "=0.11.19"
 sha-1 = "=0.10.1"
 tar = "=0.4.47"
-thiserror = "=2.0.21"
+thiserror = "=2.0.27"
 tsify = { version = "=0.5.8", default-features = false, features = ["js"] }
-wasm-bindgen = "=0.2.130"
-zip = { version = "=9.10.0", default-features = false, features = ["deflate", "deflate64"] }
+wasm-bindgen = "=0.2.131"
+zip = { version = "=9.10.1", default-features = false, features = ["deflate", "deflate64"] }
 
 [profile.release]
 opt-level = "s"
